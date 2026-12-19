@@ -1,4 +1,6 @@
 jamovi_repo := "https://github.com/jamovi/jamovi.git"
+# override with e.g. `just jamovi_branch=29 update-compiler`
+jamovi_branch := "main"
 checkout_dir := ".jamovi-checkout"
 jamovi_repo_dir := "jamovi-repo"
 package_repo_bucket := "s3://jamovi-repo"
@@ -26,13 +28,13 @@ add-to-jamovi-repo package:
     cp {{package}} {{jamovi_repo_dir}}/src/contrib/
     Rscript -e 'tools::write_PACKAGES("{{jamovi_repo_dir}}/src/contrib", type="source")'
 
-# update the `compiler` branch in jamovi/jamovi from the current jamovi-compiler subtree,
+# update the `compiler` branch in jamovi/jamovi from the jamovi-compiler subtree of `jamovi_branch`,
 # using a clean throwaway clone so it never touches this working tree
 update-compiler-branch message="Update jamovi-compiler":
     rm -rf {{checkout_dir}}
     git clone {{jamovi_repo}} {{checkout_dir}}
     cd {{checkout_dir}} && \
-        git checkout main && \
+        git checkout {{jamovi_branch}} && \
         git subtree split -P jamovi-compiler -b tmp/compiler && \
         git checkout compiler && \
         git merge tmp/compiler -m "{{message}}" && \
@@ -57,6 +59,11 @@ ensure-jamovi-remote:
 pull-compiler-subtree message="Update jamovi-compiler": check-clean ensure-jamovi-remote
     git fetch jamovi
     git subtree pull --prefix=inst/node_modules/jamovi-compiler jamovi compiler --squash -m "{{message}}"
+    just install-compiler-deps
+
+# install the jamovi-compiler's node dependencies (these aren't tracked by git, but `just build` bundles them)
+install-compiler-deps:
+    cd inst/node_modules/jamovi-compiler && npm ci
 
 # full jamovi-compiler update: refresh the compiler branch upstream, then pull it in here
 update-compiler message="Update jamovi-compiler": check-clean (update-compiler-branch message) (pull-compiler-subtree message)
