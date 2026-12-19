@@ -1,7 +1,7 @@
 Package: jmvtools
 Type: Package
 Title: tools to build jamovi modules
-Version: 29.0
+Version: 29.1
 Author: Jonathon Love, Damian Dropmann
 Maintainer: Jonathon Love <jon@thon.cc>
 Description: More about what it does (maybe more than one line)
@@ -11,6 +11,6 @@ NeedsCompilation: no
 Encoding: UTF-8
 LazyData: true
 Imports:
-    node (>= 1.1),
+    node (>= 1.4),
     jmvcore (>= 2.3.4)
 RoxygenNote: 7.3.2
